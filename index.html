@@ -53,7 +53,7 @@ button.sm{padding:6px 10px;font-size:13px}
 .w .nm{margin:4px 0 2px;font-size:14px}
 .w b{font-size:18px}
 .box{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid var(--bd);border-radius:13px;padding:10px 12px;margin-bottom:9px}
-.tr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #1a2231}
+.tr{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #1a2231}
 .tr:last-child{border:0}
 .tr .m{flex:1;min-width:0}
 .tr .m div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -98,6 +98,7 @@ nav button.fab{flex:1.5;background:var(--ac);border-radius:22px;font-size:26px;p
 .am{flex:1;overflow-y:auto;padding:0 12px 10px}
 .wsel{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:8px 12px;margin-bottom:10px}.wsel select{border:0;background:none;font-weight:700;padding:2px 0}
 .cgx{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}.cgx button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;font-size:12px;border-radius:14px;background:var(--card);border:1.5px solid transparent}.cgx button.on{border-color:var(--ac)}
+.cgx button.add-cat{border:1.5px dashed var(--bd);color:var(--mut);justify-content:center}
 .ab{background:var(--card);border-top:1px solid var(--bd);border-radius:20px 20px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
 .aa{display:flex;align-items:center;gap:8px;background:var(--card2);border:1.5px solid var(--ac);border-radius:16px;padding:8px 14px;font-size:26px}
 .ch2{display:flex;gap:6px;margin-top:8px;overflow-x:auto}.ch2 input{flex:1;min-width:0;padding:8px 10px;border-radius:14px;font-size:13px}
@@ -142,16 +143,17 @@ html[data-t=pink] .mp,html[data-t=pink] .hero,html[data-t=pink] .mp small,html[d
 <div id="ad"></div>
 <div id="cr2" class="md" style="display:none;z-index:18"><div class="sh" style="max-width:340px;text-align:center"><b>ปรับตำแหน่งรูป</b><div style="display:flex;justify-content:center;margin:10px 0"><div id="cf" class="cf"><canvas id="cc" style="touch-action:none;display:block" onpointerdown="cD=[event.clientX,event.clientY,cX,cY];this.setPointerCapture(event.pointerId)" onpointermove="if(cD&&cI){cX=cD[2]+event.clientX-cD[0];cY=cD[3]+event.clientY-cD[1];cclamp();cdraw()}" onpointerup="cD=null" onpointercancel="cD=null"></canvas></div></div><small>ลากเพื่อเลื่อน ใช้แถบด้านล่างเพื่อซูม</small><input id="cz" type="range" min="1" max="4" step="0.02" value="1" oninput="czoom(this.value)" style="margin-top:8px"><button class="pri" onclick="cok()">ใช้รูปนี้</button><button class="sm" style="width:100%;margin-top:8px" onclick="ccx()">ยกเลิก</button></div></div>
 <div id="c2" class="md" style="display:none;z-index:15" onclick="if(event.target===this)cx()"><div class="sh"><div class="cd"><small id="cs"></small><div id="cd">0</div></div><div class="ck" id="ckk"></div><button class="pri" id="cu" onclick="cuse()">ใช้ค่านี้เป็นจำนวนเงิน</button></div></div>
-<div id="md" class="md" style="display:none" onclick="if(event.target===this)cm()"><div class="sh" id="sh"></div></div>
+<div id="md" class="md" style="display:none;z-index:16" onclick="if(event.target===this)cm()"><div class="sh" id="sh"></div></div>
 <script>
 const $=s=>document.querySelector(s);
-const CI=['เงินเดือน','งานเสริม','โบนัส','ดอกเบี้ย','ลงทุน','ค่าเช่า','ขายของเก่า','ของขวัญ','อื่นๆ'],CO=['อาหาร','กาแฟ','เครื่องดื่ม','ค่าเดินทาง','แท็กซี่','ช้อปปิ้ง','น้ำมันรถ','ค่าเช่า','ค่าน้ำไฟ','ค่าโทรศัพท์','ดูหนัง','บันเทิง','เสื้อผ้า','ค่าหมอ','การศึกษา','อุปกรณ์งาน','ของใช้บ้าน','ความงาม','ของขวัญ','สัตว์เลี้ยง','ฟิตเนส','ท่องเที่ยว','ประกัน','เงินออม','อื่นๆ'];
+const BASE_CI=['เงินเดือน','งานเสริม','โบนัส','ดอกเบี้ย','ลงทุน','ค่าเช่า','ขายของเก่า','ของขวัญ','อื่นๆ'],BASE_CO=['อาหาร','กาแฟ','เครื่องดื่ม','ค่าเดินทาง','แท็กซี่','ช้อปปิ้ง','น้ำมันรถ','ค่าเช่า','ค่าน้ำไฟ','ค่าโทรศัพท์','ดูหนัง','บันเทิง','เสื้อผ้า','ค่าหมอ','การศึกษา','อุปกรณ์งาน','ของใช้บ้าน','ความงาม','ของขวัญ','สัตว์เลี้ยง','ฟิตเนส','ท่องเที่ยว','ประกัน','เงินออม','อื่นๆ'];
 const DEF_BG='bg1.jpg';
-let S={wallets:[],tx:[],bud:[],ins:[],bg:DEF_BG,bgSlot:1,bgSlots:{},bgo:.5,bgx:50,bgy:50,bgz:100,accent:'#3b82f6',term:'กระเป๋า',base:'THB',rates:{THB:1,JPY:.22,KRW:.024},syncUrl:'',lastSync:''};
-try{const r=localStorage.getItem('wallet-demo-v1');if(r){S=Object.assign(S,JSON.parse(r));if(!S.bgSlots)S.bgSlots={};if(!S.bgSlot)S.bgSlot=1;if(!S.bg)S.bg=DEF_BG}}catch(e){}
+let S={wallets:[],tx:[],bud:[],ins:[],customCats:{in:[],out:[]},bg:DEF_BG,bgSlot:1,bgSlots:{},bgo:.5,bgx:50,bgy:50,bgz:100,accent:'#3b82f6',term:'กระเป๋า',base:'THB',rates:{THB:1,JPY:.22,KRW:.024},syncUrl:'',lastSync:''};
+try{const r=localStorage.getItem('wallet-demo-v1');if(r){S=Object.assign(S,JSON.parse(r));if(!S.bgSlots)S.bgSlots={};if(!S.bgSlot)S.bgSlot=1;if(!S.bg)S.bg=DEF_BG;if(!S.customCats)S.customCats={in:[],out:[]}}}catch(e){}
 if(!S.wallets.length)S.wallets=[{id:'w1',name:'เงินหลัก',color:'#3b82f6'},{id:'w2',name:'ค่าอาหาร',color:'#38bdf8'},{id:'w3',name:'ออมซื้อของ',color:'#818cf8',sv:1,target:10000}];
 S.wallets.forEach(w=>{if(w.type==='s')w.sv=1;delete w.type});S.tx.forEach(t=>{delete t.slip});if(S.font==='Mali')S.font='Mitr';
 let tab='home',flt='all',tb=null,sm='',ce='',cbk=null,tcat='';
+const getCats=type=>[...(type==='in'?BASE_CI:BASE_CO),...((S.customCats&&S.customCats[type])||[])];
 const _p='#f7b6c5',_y='#fde68a',_g='#b7e0c2',_b='#bfdcf5',_v='#d6c8f0',_c='#fff3dc',_n='#e9c9a0',_o='#fdba74',_r='#f0897f';
 const IC={
 wallet:`<path d='M4 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z' fill='${_n}'/><path d='M4 8l11-3.5V8z' fill='${_p}'/><rect x='13.5' y='12' width='6.5' height='4' rx='2' fill='${_c}'/><circle cx='16' cy='14' r='.6' fill='#6b4b4b'/>`,
@@ -226,7 +228,7 @@ async function manualPush(){
   S.syncUrl=url;save();
   toast('กำลังอัปโหลดขึ้น Google Sheets...');
   try{
-    const payload=JSON.stringify({wallets:S.wallets,tx:S.tx,bud:S.bud,ins:S.ins});
+    const payload=JSON.stringify({wallets:S.wallets,tx:S.tx,bud:S.bud,ins:S.ins,customCats:S.customCats});
     const res=await fetch(S.syncUrl,{method:'POST',body:payload});
     const r=await res.json();
     S.lastSync='อัปโหลดล่าสุด: '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
@@ -247,6 +249,7 @@ async function manualPull(){
     const d=await res.json();
     if(d&&Array.isArray(d.wallets)&&Array.isArray(d.tx)){
       S.wallets=d.wallets;S.tx=d.tx;S.bud=d.bud||[];S.ins=d.ins||[];
+      if(d.customCats)S.customCats=d.customCats;
       S.lastSync='ดึงข้อมูลล่าสุด: '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
       save();render();
       toast('ดึงข้อมูลและรูปกระเป๋าเรียบร้อยแล้ว!');
@@ -294,8 +297,100 @@ return `<div class="mp"><div class="mph"><h3>กระเป๋าเงิน</
 function vList(){if(!sm)sm=today().slice(0,7);
 const L=S.tx.filter(t=>t.date.startsWith(sm)&&(flt==='all'||t.w===flt)).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)),g={};
 L.forEach(t=>(g[t.date]=g[t.date]||[]).push(t));
-const row=t=>`<div class="tr"><span class="ci">${ic(CIC[t.cat]||'wallet',22)}</span><div class="m"><div><b>${esc(t.note||t.cat)}</b></div><small>${esc(t.cat)} · ${esc(wn(t.w))}</small></div><b class="${t.type}">${t.type==='in'?'+':'-'}${fm(t.amt,wcur(t.w))}</b><button class="sm" onclick="delTx('${t.id}')">ลบ</button></div>`;
+const row=t=>`<div class="tr"><span class="ci">${ic(CIC[t.cat]||'wallet',22)}</span><div class="m"><div><b>${esc(t.note||t.cat)}</b></div><small>${esc(t.cat)} · ${esc(wn(t.w))}</small></div><b class="${t.type}">${t.type==='in'?'+':'-'}${fm(t.amt,wcur(t.w))}</b><button class="sm" onclick="editTxM('${t.id}')">แก้</button><button class="sm" onclick="delTx('${t.id}')">ลบ</button></div>`;
 return `<div class="tr" style="border:0;padding:0 0 6px"><h3 class="m">ธุรกรรม</h3><select style="width:auto;max-width:48%" onchange="flt=this.value;render()"><option value="all">ทุกกระเป๋า</option>${S.wallets.map(w=>`<option value="${w.id}" ${flt===w.id?'selected':''}>${esc(w.name)}</option>`).join('')}</select></div>${mchips()}`+(Object.keys(g).length?Object.entries(g).map(([d,a])=>{let i=0,o=0;a.forEach(t=>{if(!XC.includes(t.cat)){const v=cvb(t.amt,wcur(t.w));if(t.type==='in')i+=v;else o+=v}});return `<div class="box"><div class="tr" style="border:0;padding:0 0 4px"><small class="m">${+d.slice(8)} ${mon(d.slice(0,7))}</small>${i?`<small class="in">+${fm(i,S.base)}</small>`:''}${o?`<small class="out">-${fm(o,S.base)}</small>`:''}</div>${a.map(row).join('')}</div>`}).join(''):'<p class="mut">ยังไม่มีรายการในเดือนนี้ กดปุ่ม + ด้านล่างเพื่อเพิ่ม</p>')}
+
+function editTxM(id){
+  const t=S.tx.find(x=>x.id===id);
+  if(!t)return;
+  if(t.p){
+    M(`<h3>แก้ไขรายการโอนเงิน</h3>
+    <label>วันที่</label><input id="et_d" type="date" value="${esc(t.date)}">
+    <label>จำนวนเงิน</label><input id="et_a" type="number" inputmode="decimal" step="any" value="${t.amt}">
+    <button class="pri" onclick="saveEditTx('${t.id}',1)">บันทึกการแก้ไข</button>
+    <button class="sm" style="width:100%;margin-top:8px" onclick="cm()">ยกเลิก</button>`);
+    return;
+  }
+  const cats=getCats(t.type);
+  if(!cats.includes(t.cat))cats.push(t.cat);
+  M(`<h3>แก้ไขรายการ</h3>
+  <label>ประเภท</label>
+  <select id="et_t" onchange="updEditCats(this.value,'${esc(t.cat)}')">
+    <option value="out" ${t.type==='out'?'selected':''}>รายจ่าย</option>
+    <option value="in" ${t.type==='in'?'selected':''}>รายรับ</option>
+  </select>
+  <label>กระเป๋า</label>
+  <select id="et_w">${wo(t.w)}</select>
+  <label>หมวดหมู่</label>
+  <select id="et_c">${cats.map(c=>`<option value="${esc(c)}" ${c===t.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
+  <label>จำนวนเงิน</label>
+  <input id="et_a" type="number" inputmode="decimal" step="any" value="${t.amt}">
+  <label>โน้ต / ชื่อรายการ</label>
+  <input id="et_n" value="${esc(t.note||'')}">
+  <label>วันที่</label>
+  <input id="et_d" type="date" value="${esc(t.date)}">
+  <button class="pri" onclick="saveEditTx('${t.id}',0)">บันทึกการแก้ไข</button>
+  <button class="sm" style="width:100%;margin-top:8px" onclick="cm()">ยกเลิก</button>`);
+}
+
+function updEditCats(type,cur){
+  const cats=getCats(type);
+  $('#et_c').innerHTML=cats.map(c=>`<option value="${esc(c)}" ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
+}
+
+function saveEditTx(id,isTr){
+  const t=S.tx.find(x=>x.id===id);
+  if(!t)return;
+  const a=+$('#et_a').value;
+  if(!(a>0))return toast('ใส่จำนวนเงินมากกว่า 0');
+  const d=$('#et_d').value||t.date;
+  if(isTr&&t.p){
+    const pair=S.tx.filter(x=>x.p===t.p);
+    const outTx=pair.find(x=>x.type==='out'),inTx=pair.find(x=>x.type==='in');
+    pair.forEach(x=>x.date=d);
+    if(outTx&&inTx){
+      if(t.type==='out'){
+        outTx.amt=a;
+        const cf=wcur(outTx.w),ct=wcur(inTx.w);
+        inTx.amt=cf===ct?a:Math.round(a*rt(cf)/rt(ct)*100)/100;
+      }else{
+        inTx.amt=a;
+      }
+    }
+  }else{
+    t.type=$('#et_t').value;
+    t.w=$('#et_w').value;
+    t.cat=$('#et_c').value;
+    t.amt=a;
+    t.note=$('#et_n').value.trim();
+    t.date=d;
+  }
+  sm=d.slice(0,7);
+  save();cm();render();
+  toast('แก้ไขรายการเรียบร้อยแล้ว');
+}
+
+function addCatM(){
+  M(`<h3>เพิ่มหมวดหมู่${at==='in'?'รายรับ':'รายจ่าย'}ใหม่</h3>
+  <label>ชื่อหมวดหมู่</label>
+  <input id="nc_name" placeholder="เช่น ค่าขนม, ค่าหอ, คืนเงิน">
+  <button class="pri" onclick="saveNewCat()">เพิ่มหมวดหมู่</button>
+  <button class="sm" style="width:100%;margin-top:8px" onclick="cm()">ยกเลิก</button>`);
+  setTimeout(()=>{if($('#nc_name'))$('#nc_name').focus()},50);
+}
+
+function saveNewCat(){
+  const name=($('#nc_name').value||'').trim();
+  if(!name)return toast('กรุณาใส่ชื่อหมวดหมู่');
+  const list=getCats(at);
+  if(list.includes(name))return toast('มีหมวดหมู่นี้อยู่แล้ว');
+  if(!S.customCats)S.customCats={in:[],out:[]};
+  if(!S.customCats[at])S.customCats[at]=[];
+  S.customCats[at].push(name);
+  tcat=name;
+  save();cm();renderAdd();
+  toast('เพิ่มหมวด "'+name+'" แล้ว');
+}
 
 function vSave(){const L=S.wallets.filter(isSv);
 return `<h3 style="margin-bottom:10px">กระเป๋าออมเงิน</h3>${L.map(w=>{const b=bal(w.id),p=w.target?Math.max(0,Math.min(100,b/w.target*100)):0;return `<div class="box"><div class="tr" style="border:0;padding:0"><div class="m"><div><b>${esc(w.name)}</b></div><small>เป้าหมาย ${fm(w.target||0,w.cur)}</small></div><button class="sm" onclick="wM('${w.id}')">แก้ไข</button> <button class="sm" onclick="trM(null,'${w.id}')">ฝากเงิน</button></div><div class="bar" style="--c:${esc(w.color)}"><i style="width:${p}%"></i></div><small>เก็บแล้ว ${fm(b,w.cur)} (${p.toFixed(0)}%) · เหลืออีก ${fm(Math.max(0,(w.target||0)-b),w.cur)}</small>${w.slots&&w.target?`<div class="cells" style="--c:${esc(w.color)}">${Array.from({length:w.slots},(_,i)=>{const v=Math.round(w.target/w.slots*100)/100;return `<span class="${b+1e-6>=v*(i+1)?'on':''}" onclick="trM(null,'${w.id}',${v})">${fmt(v)}</span>`}).join('')}</div>`:''}</div>`}).join('')||'<p class="mut">ยังไม่มีกระเป๋าออมเงิน กดปุ่มด้านล่างเพื่อสร้าง</p>'}<button class="pri" onclick="wM()">+ สร้างกระเป๋าออมเงิน</button>`}
@@ -350,7 +445,7 @@ ${S.syncUrl?`<div class="acts" style="margin-top:10px;margin-bottom:2px">
 <label>ธีมแอป</label><div class="th">${[['navy','น้ำเงินเข้ม'],['lilac','ม่วงพาสเทล'],['sky','ฟ้าพาสเทล (มืด)'],['psky','ฟ้าพาสเทล (สว่าง)'],['mag','ม่วงมาเจนต้า'],['cream','ครีมเหลือง'],['cpurple','ครีมม่วง'],['pink','ชมพู']].map(([k,n])=>`<button class="${(S.theme||'navy')===k?'on':''}" onclick="setTh('${k}')">${n}</button>`).join('')}</div>
 <label>ฟอนต์</label><div class="th">${[['Sarabun','Sarabun อ่านง่าย'],['Noto Sans Thai','Noto Sans Thai'],['Mitr','Mitr โค้งมน'],['Anuphan','Anuphan ทันสมัย']].map(([k,n])=>`<button class="${(S.font||'Sarabun')===k?'on':''}" onclick="S.font='${k}';save();render()">${n}</button>`).join('')}</div></div>
 <div class="box"><b>ชื่อเรียกและสกุลเงิน</b><label style="margin-top:8px">คำที่ใช้เรียก “กระเป๋า” (เช่น บัญชี กระปุก)</label><input value="${esc(S.term||'กระเป๋า')}" onchange="S.term=this.value.trim()||'กระเป๋า';save();render()"><label>สกุลเงินหลัก (ใช้แสดงยอดรวมและสรุป)</label><div class="th">${['THB','JPY','KRW'].map(c=>`<button class="${(S.base||'THB')===c?'on':''}" onclick="S.base='${c}';save();render()">${CUR[c]} ${c}</button>`).join('')}</div><label>อัตราแลกเปลี่ยน (บาทต่อ 1 หน่วย แก้เองได้)</label>${['JPY','KRW'].map(c=>`<div class="tr"><span>1 ${c} =</span><input type="number" step="0.001" style="flex:1" value="${rt(c)}" onchange="S.rates['${c}']=+this.value||rt('${c}');save();render()"><span>บาท</span></div>`).join('')}<small>ตัวเลขตั้งต้นเป็นค่าประมาณ ปรับให้ตรงกับเรทที่คุณใช้ได้เลย</small></div>
-<div class="box"><b>สำรองข้อมูล</b><label>คัดลอกข้อความนี้ไปเก็บไว้</label><textarea id="ex" readonly>${esc(JSON.stringify({wallets:S.wallets,tx:S.tx,bud:S.bud,ins:S.ins}))}</textarea><button class="sm" style="margin-top:8px" onclick="cp('#ex')">คัดลอก</button><label>วางข้อความที่สำรองไว้เพื่อนำเข้า</label><textarea id="im"></textarea><button class="sm" style="margin-top:8px" onclick="imp()">นำเข้าข้อมูล</button></div>
+<div class="box"><b>สำรองข้อมูล</b><label>คัดลอกข้อความนี้ไปเก็บไว้</label><textarea id="ex" readonly>${esc(JSON.stringify({wallets:S.wallets,tx:S.tx,bud:S.bud,ins:S.ins,customCats:S.customCats}))}</textarea><button class="sm" style="margin-top:8px" onclick="cp('#ex')">คัดลอก</button><label>วางข้อความที่สำรองไว้เพื่อนำเข้า</label><textarea id="im"></textarea><button class="sm" style="margin-top:8px" onclick="imp()">นำเข้าข้อมูล</button></div>
 <div class="box"><b>ส่งออก CSV สำหรับ Google Sheets</b><textarea id="csv" readonly>${esc('วันที่,กระเป๋า,ประเภท,หมวด,จำนวน,โน้ต\n'+S.tx.map(t=>[t.date,wn(t.w),t.type==='in'?'รับ':'จ่าย',t.cat,t.amt,'"'+String(t.note||'').replace(/"/g,'""')+'"'].join(',')).join('\n'))}</textarea><button class="sm" style="margin-top:8px" onclick="cp('#csv')">คัดลอก</button> <small>แล้ววางในช่อง A1 ของ Google Sheets</small></div>
 <button class="del" onclick="ask('ลบรายการรับจ่ายทั้งหมด?',()=>{S.tx=[];save();render()})">ลบรายการทั้งหมด</button>`}
 
@@ -372,7 +467,7 @@ function delX(k,id){ask('ลบรายการนี้?',()=>{S[k]=S[k].filt
 function vBud(){const m=today().slice(0,7),d=new Date(),left=Math.max(1,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()+1);
 return (S.bud.map(b=>{const u=S.tx.filter(t=>t.type==='out'&&!XC.includes(t.cat)&&t.date.startsWith(m)&&(b.cat==='all'||t.cat===b.cat)).reduce((a,t)=>a+cvb(t.amt,wcur(t.w)),0),r=b.amt-u,p=Math.min(100,u/b.amt*100);
 return `<div class="box"><div class="tr" style="border:0;padding:0"><span class="ci">${ic(CIC[b.cat]||'wallet',18)}</span><div class="m"><div>${esc(b.name)}</div><small>งบ ${fm(b.amt,S.base)} · ${b.cat==='all'?'ทุกหมวด':esc(b.cat)}</small></div><button class="sm" onclick="delX('bud','${b.id}')">ลบ</button></div><div class="bar" style="--c:${r<0?'var(--out)':'var(--ac)'}"><i style="width:${p}%"></i></div><small>ใช้ไป ${fm(u,S.base)} (${p.toFixed(0)}%) · ${r<0?'เกินงบ '+fm(-r,S.base):'เหลือ '+fm(r,S.base)+' (ใช้ได้วันละ '+fm(r/left,S.base)+')'}</small></div>`}).join('')||'<p class="mut">ยังไม่มีงบประมาณ ตั้งงบรายเดือนเพื่อดูว่าเหลือใช้ได้วันละเท่าไร</p>')+`<button class="pri" onclick="budM()">+ เพิ่มงบประมาณ</button>`}
-function budM(){M(`<h3>งบประมาณรายเดือน</h3><label>ชื่อ</label><input id="f1"><label>จำนวนเงิน (บาท)</label><input id="f2" type="number" inputmode="decimal"><label>หมวดหมู่</label><select id="f3"><option value="all">ทุกหมวด</option>${CO.map(c=>`<option>${c}</option>`).join('')}</select><button class="pri" onclick="addBud()">บันทึก</button>`)}
+function budM(){const cats=getCats('out');M(`<h3>งบประมาณรายเดือน</h3><label>ชื่อ</label><input id="f1"><label>จำนวนเงิน (บาท)</label><input id="f2" type="number" inputmode="decimal"><label>หมวดหมู่</label><select id="f3"><option value="all">ทุกหมวด</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><button class="pri" onclick="addBud()">บันทึก</button>`)}
 function addBud(){const a=+$('#f2').value;if(!(a>0))return toast('ใส่จำนวนเงินมากกว่า 0');S.bud.push({id:uid(),name:$('#f1').value.trim()||'งบประมาณ',amt:a,cat:$('#f3').value});save();cm();render()}
 function vIns(){return (S.ins.map(p=>{const per=p.total/p.n,paid=per*p.pd;return `<div class="box"><div class="tr" style="border:0;padding:0"><span class="ci">${ic('flag',18)}</span><div class="m"><div>${esc(p.name)}</div><small>งวดละ ฿${fmt(per)} · เงินต้น ฿${fmt(p.total)}</small></div><button class="sm" onclick="delX('ins','${p.id}')">ลบ</button></div><div class="bar"><i style="width:${p.pd/p.n*100}%"></i></div><small>จ่ายแล้ว ฿${fmt(paid)} · เหลือ ฿${fmt(p.total-paid)} (${p.pd}/${p.n} งวด)</small><div class="cells">${Array.from({length:p.n},(_,i)=>`<span class="${i<p.pd?'on':''}">${i+1}</span>`).join('')}</div>${p.pd<p.n?`<button class="pri" onclick="payM('${p.id}')">จ่ายค่างวด</button>`:'<small class="in">ผ่อนครบแล้ว</small>'}</div>`}).join('')||'<p class="mut">ยังไม่มีรายการผ่อน</p>')+`<button class="pri" onclick="insM()">+ เพิ่มรายการผ่อน</button>`}
 function insM(){M(`<h3>เพิ่มรายการผ่อน</h3><label>ชื่อ</label><input id="f1"><label>เงินต้นทั้งหมด (บาท)</label><input id="f2" type="number" inputmode="decimal"><label>จำนวนงวด</label><input id="f3" type="number" inputmode="numeric"><button class="pri" onclick="addIns()">บันทึก</button>`)}
@@ -400,14 +495,14 @@ function cr(){const aa=$('#aa');if(aa)aa.textContent=ce||'0';$('#cd').textConten
 function ck(k){if(k==='C')ce='';else if(k==='⌫')ce=ce.slice(0,-1);else if(k==='='){const v=cv();if(v!=null)ce=String(v)}else ce+=k;cr()}
 function cuse(){const v=cv();if(v==null||v<=0)return toast('คำนวณไม่ได้ หรือยอดต้องมากกว่า 0');cbk(v);cx()}
 function cp(s){const e=$(s);e.select();try{navigator.clipboard.writeText(e.value).then(()=>toast('คัดลอกแล้ว'),()=>{document.execCommand('copy');toast('คัดลอกแล้ว')})}catch(x){document.execCommand('copy');toast('คัดลอกแล้ว')}}
-function imp(){try{const d=JSON.parse($('#im').value);if(!Array.isArray(d.wallets)||!Array.isArray(d.tx))throw 0;S.wallets=d.wallets;S.tx=d.tx;S.bud=d.bud||[];S.ins=d.ins||[];save();render();toast('นำเข้าแล้ว')}catch(e){toast('ข้อความไม่ถูกต้อง ลองคัดลอกใหม่ทั้งหมด')}}
+function imp(){try{const d=JSON.parse($('#im').value);if(!Array.isArray(d.wallets)||!Array.isArray(d.tx))throw 0;S.wallets=d.wallets;S.tx=d.tx;S.bud=d.bud||[];S.ins=d.ins||[];if(d.customCats)S.customCats=d.customCats;save();render();toast('นำเข้าแล้ว')}catch(e){toast('ข้อความไม่ถูกต้อง ลองคัดลอกใหม่ทั้งหมด')}}
 function pickBg(el){if(el.files[0])shrink(el.files[0],1920,.88,d=>{const n=S.bgSlot||1;if(!S.bgSlots)S.bgSlots={};S.bgSlots[n]=d;S.bg=d;save();render()})}
 const wo=(sel)=>S.wallets.map(w=>`<option value="${w.id}" ${w.id===sel?'selected':''}>${esc(w.name)}${w.cur&&w.cur!=='THB'?' ('+w.cur+')':''}</option>`).join('');
 function cad(){$('#ad').style.display='none';$('#ad').innerHTML=''}
-function setAt(k){if(k==='ins'){cad();ht='ins';tab='home';render();return}at=k;tcat=(k==='in'?CI:CO)[0];renderAdd()}
-function txM(t){at=t||'out';ce='';tcat=(at==='in'?CI:CO)[0];renderAdd();$('#ad').style.display='flex';cr()}
-function renderAdd(){const cats=at==='in'?CI:CO,tabs=[['out','รายจ่าย'],['in','รายรับ'],['tr','โอนเงิน'],['ins','ผ่อนชำระ']];
-const mid=at==='tr'?`<div class="box"><label style="margin-top:0">จากกระเป๋า</label><select id="a1">${wo()}</select><label>ไปกระเป๋า</label><select id="a2">${wo(S.wallets[1]&&S.wallets[1].id)}</select><small>ถ้าคนละสกุลเงิน ระบบแปลงตามอัตราแลกเปลี่ยนให้</small></div>`:`<div class="wsel"><small>${at==='in'?'รับเงินเข้ากระเป๋า':'ใช้เงินจากกระเป๋า'}</small><select id="a1">${wo()}</select></div><small>${at==='in'?'จากหมวดหมู่':'ไปหมวดหมู่'}</small><div class="cgx">${cats.map(c=>`<button class="${c===tcat?'on':''}" onclick="pickCat('${c}',this)">${ic(CIC[c]||'dots',34)}${c}</button>`).join('')}</div>`;
+function setAt(k){if(k==='ins'){cad();ht='ins';tab='home';render();return}at=k;tcat=getCats(k)[0];renderAdd()}
+function txM(t){at=t||'out';ce='';tcat=getCats(at)[0];renderAdd();$('#ad').style.display='flex';cr()}
+function renderAdd(){const cats=getCats(at),tabs=[['out','รายจ่าย'],['in','รายรับ'],['tr','โอนเงิน'],['ins','ผ่อนชำระ']];
+const mid=at==='tr'?`<div class="box"><label style="margin-top:0">จากกระเป๋า</label><select id="a1">${wo()}</select><label>ไปกระเป๋า</label><select id="a2">${wo(S.wallets[1]&&S.wallets[1].id)}</select><small>ถ้าคนละสกุลเงิน ระบบแปลงตามอัตราแลกเปลี่ยนให้</small></div>`:`<div class="wsel"><small>${at==='in'?'รับเงินเข้ากระเป๋า':'ใช้เงินจากกระเป๋า'}</small><select id="a1">${wo()}</select></div><small>${at==='in'?'จากหมวดหมู่':'ไปหมวดหมู่'}</small><div class="cgx">${cats.map(c=>`<button class="${c===tcat?'on':''}" onclick="pickCat('${esc(c)}',this)">${ic(CIC[c]||'dots',34)}${esc(c)}</button>`).join('')}<button class="add-cat" onclick="addCatM()"><b style="font-size:20px;line-height:1">+</b><span>เพิ่มหมวด</span></button></div>`;
 const chips=at==='tr'?'':`<div class="ch2"><input id="a4" placeholder="ชื่อรายการ เช่น ข้าวมันไก่"><input id="a5" type="date" value="${today()}" style="flex:none;width:140px"></div>`;
 const keys=['=','⌫',null,'7','8','9','+','4','5','6','-','1','2','3','×','.','0','C','÷'];
 $('#ad').innerHTML=T(`<div class="at">${tabs.map(([k,n])=>`<button class="${at===k?'on':''}" onclick="setAt('${k}')">${n}</button>`).join('')}<button style="margin-left:auto" onclick="cad()">✕</button></div><div class="am">${mid}</div><div class="ab"><div class="aa"><span>${ic('calc',22)}</span><span id="aa" style="flex:1;text-align:right">0</span></div>${chips}<div class="kp">${keys.map(k=>k===null?`<button class="sv" onclick="saveAdd()">บันทึกรายการ</button>`:`<button onclick="ck('${k}')">${k}</button>`).join('')}</div></div>`)}
