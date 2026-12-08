@@ -319,8 +319,8 @@ function mchips(){
   return `<div class="tr" style="border:0;padding:2px 0 6px"><button class="sm" onclick="shiftM(-1)">‹</button><b class="m" style="text-align:center">${mon(sm)}</b><button class="sm" onclick="shiftM(1)">›</button></div>
   <div class="mc">${Array.from({length:12},(_,i)=>mk(y,m-6+i)).map(k=>`<button class="${k===sm?'on':''}" onclick="sm='${k}';render()">${MO[+k.slice(5)-1]} ${String(+k.slice(0,4)+543).slice(-2)}</button>`).join('')}</div>`;
 }
-function txRowHtml(t){
-  return `<div class="tr"><span class="ci">${renderCatVisual(t.cat,22)}</span><div class="m"><div><b>${esc(t.note||t.cat)}</b></div><small>${esc(t.cat)} · ${esc(wn(t.w))}</small></div><b class="${t.type}">${t.type==='in'?'+':'-'}${fm(t.amt,wcur(t.w))}</b><button class="sm" onclick="editTxM('${t.id}')">แก้</button><button class="sm" onclick="delTx('${t.id}')">ลบ</button></div>`;
+function txRowHtml(t,showDate){
+  return `<div class="tr"><span class="ci">${renderCatVisual(t.cat,22)}</span><div class="m"><div><b>${esc(t.note||t.cat)}</b></div><small>${esc(t.cat)} · ${showDate?(+t.date.slice(8)+' '+MO[+t.date.slice(5,7)-1]):esc(wn(t.w))}</small></div><b class="${t.type}">${t.type==='in'?'+':'-'}${fm(t.amt,wcur(t.w))}</b><button class="sm" onclick="editTxM('${t.id}')">แก้</button><button class="sm" onclick="delTx('${t.id}')">ลบ</button></div>`;
 }
 function txGroupsHtml(list){
   const g={};
@@ -328,7 +328,7 @@ function txGroupsHtml(list){
   return Object.keys(g).length?Object.entries(g).map(([d,a])=>{
     let i=0,o=0;
     a.forEach(t=>{if(!XC.includes(t.cat)){const v=cvb(t.amt,wcur(t.w));if(t.type==='in')i+=v;else o+=v}});
-    return `<div class="box"><div class="tr" style="border:0;padding:0 0 4px"><small class="m">${+d.slice(8)} ${mon(d.slice(0,7))}</small>${i?`<small class="in">+${fm(i,S.base)}</small>`:''}${o?`<small class="out">-${fm(o,S.base)}</small>`:''}</div>${a.map(txRowHtml).join('')}</div>`;
+    return `<div class="box"><div class="tr" style="border:0;padding:0 0 4px"><small class="m">${+d.slice(8)} ${mon(d.slice(0,7))}</small>${i?`<small class="in">+${fm(i,S.base)}</small>`:''}${o?`<small class="out">-${fm(o,S.base)}</small>`:''}</div>${a.map(t=>txRowHtml(t,0)).join('')}</div>`;
   }).join(''):'<p class="mut">ยังไม่มีรายการในเดือนนี้ กดปุ่ม + ด้านล่างเพื่อเพิ่ม</p>';
 }
 function vHome(){return `<div class="mc">${HT.map(([k,n])=>`<button class="${ht===k?'on':''}" onclick="ht='${k}';render()">${n}</button>`).join('')}</div>`+({ov:vOv,sum:vSum,bud:vBud,ins:vIns,sav:vSave})[ht]()}
@@ -795,11 +795,38 @@ function pickCat(c,b){tcat=c;document.querySelectorAll('.cgx button').forEach(x=
 let askFn=null;
 function ask(msg,fn){askFn=fn;M(`<h3>${msg}</h3><div class="acts" style="margin-top:14px"><button onclick="cm()">ยกเลิก</button><button class="pri" style="margin-top:0" onclick="cm();if(askFn)askFn()">ยืนยัน</button></div>`)}
 function delX(k,id){ask('ลบรายการนี้?',()=>{S[k]=S[k].filter(x=>x.id!==id);save();render()})}
+
 function vBud(){const m=today().slice(0,7),d=new Date(),left=Math.max(1,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()+1);
 return (S.bud.map(b=>{const u=S.tx.filter(t=>t.type==='out'&&!XC.includes(t.cat)&&t.date.startsWith(m)&&(b.cat==='all'||t.cat===b.cat)).reduce((a,t)=>a+cvb(t.amt,wcur(t.w)),0),r=b.amt-u,p=Math.min(100,u/b.amt*100);
-return `<div class="box"><div class="tr" style="border:0;padding:0"><span class="ci">${renderCatVisual(b.cat,18)}</span><div class="m"><div>${esc(b.name)}</div><small>งบ ${fm(b.amt,S.base)} · ${b.cat==='all'?'ทุกหมวด':esc(b.cat)}</small></div><button class="sm" onclick="delX('bud','${b.id}')">ลบ</button></div><div class="bar" style="--c:${r<0?'var(--out)':'var(--ac)'}"><i style="width:${p}%"></i></div><small>ใช้ไป ${fm(u,S.base)} (${p.toFixed(0)}%) · ${r<0?'เกินงบ '+fm(-r,S.base):'เหลือ '+fm(r,S.base)+' (ใช้ได้วันละ '+fm(r/left,S.base)+')'}</small></div>`}).join('')||'<p class="mut">ยังไม่มีงบประมาณ ตั้งงบรายเดือนเพื่อดูว่าเหลือใช้ได้วันละเท่าไร</p>')+`<button class="pri" onclick="budM()">+ เพิ่มงบประมาณ</button>`}
-function budM(){const cats=getCats('out');M(`<h3>งบประมาณรายเดือน</h3><label>ชื่อ</label><input id="f1"><label>จำนวนเงิน (บาท)</label><input id="f2" type="number" inputmode="decimal"><label>หมวดหมู่</label><select id="f3"><option value="all">ทุกหมวด</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><button class="pri" onclick="addBud()">บันทึก</button>`)}
+return `<div class="box"><div class="tr" style="border:0;padding:0"><span class="ci">${renderCatVisual(b.cat,18)}</span><div class="m"><div>${esc(b.name)}</div><small>งบ ${fm(b.amt,S.base)} · ${b.cat==='all'?'ทุกหมวด':esc(b.cat)}</small></div><button class="sm" onclick="editBudM('${b.id}')">แก้</button><button class="sm" onclick="delX('bud','${b.id}')">ลบ</button></div><div class="bar" style="--c:${r<0?'var(--out)':'var(--ac)'}"><i style="width:${p}%"></i></div><small>ใช้ไป ${fm(u,S.base)} (${p.toFixed(0)}%) · ${r<0?'เกินงบ '+fm(-r,S.base):'เหลือ '+fm(r,S.base)+' (ใช้ได้วันละ '+fm(r/left,S.base)+')'}</small></div>`}).join('')||'<p class="mut">ยังไม่มีงบประมาณ ตั้งงบรายเดือนเพื่อดูว่าเหลือใช้ได้วันละเท่าไร</p>')+`<button class="pri" onclick="budM()">+ เพิ่มงบประมาณ</button>`}
+
+function budM(){const cats=getCats('out');M(`<h3>งบประมาณรายเดือน</h3><label>ชื่อ</label><input id="f1" placeholder="เช่น งบค่าอาหาร"><label>จำนวนเงิน (บาท)</label><input id="f2" type="number" inputmode="decimal"><label>หมวดหมู่</label><select id="f3"><option value="all">ทุกหมวด</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><button class="pri" onclick="addBud()">บันทึก</button>`)}
 function addBud(){const a=+$('#f2').value;if(!(a>0))return toast('ใส่จำนวนเงินมากกว่า 0');S.bud.push({id:uid(),name:$('#f1').value.trim()||'งบประมาณ',amt:a,cat:$('#f3').value});save();cm();render()}
+
+function editBudM(id){
+  const b=S.bud.find(x=>x.id===id);
+  if(!b)return;
+  const cats=getCats('out');
+  if(b.cat!=='all'&&!cats.includes(b.cat))cats.push(b.cat);
+  M(`<h3>แก้ไขงบประมาณ</h3>
+  <label>ชื่อ</label><input id="eb_n" value="${esc(b.name)}">
+  <label>จำนวนเงิน (บาท)</label><input id="eb_a" type="number" inputmode="decimal" step="any" value="${b.amt}">
+  <label>หมวดหมู่</label><select id="eb_c"><option value="all" ${b.cat==='all'?'selected':''}>ทุกหมวด</option>${cats.map(c=>`<option value="${esc(c)}" ${b.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+  <button class="pri" onclick="saveEditBud('${b.id}')">บันทึกการแก้ไข</button>
+  <button class="sm" style="width:100%;margin-top:8px" onclick="cm()">ยกเลิก</button>`);
+}
+function saveEditBud(id){
+  const b=S.bud.find(x=>x.id===id);
+  if(!b)return;
+  const a=+$('#eb_a').value;
+  if(!(a>0))return toast('ใส่จำนวนเงินมากกว่า 0');
+  b.name=$('#eb_n').value.trim()||'งบประมาณ';
+  b.amt=a;
+  b.cat=$('#eb_c').value;
+  save();cm();render();
+  toast('แก้ไขงบประมาณเรียบร้อยแล้ว');
+}
+
 function vIns(){return (S.ins.map(p=>{const per=p.total/p.n,paid=per*p.pd;return `<div class="box"><div class="tr" style="border:0;padding:0"><span class="ci">${ic('flag',18)}</span><div class="m"><div>${esc(p.name)}</div><small>งวดละ ฿${fmt(per)} · เงินต้น ฿${fmt(p.total)}</small></div><button class="sm" onclick="delX('ins','${p.id}')">ลบ</button></div><div class="bar"><i style="width:${p.pd/p.n*100}%"></i></div><small>จ่ายแล้ว ฿${fmt(paid)} · เหลือ ฿${fmt(p.total-paid)} (${p.pd}/${p.n} งวด)</small><div class="cells">${Array.from({length:p.n},(_,i)=>`<span class="${i<p.pd?'on':''}">${i+1}</span>`).join('')}</div>${p.pd<p.n?`<button class="pri" onclick="payM('${p.id}')">จ่ายค่างวด</button>`:'<small class="in">ผ่อนครบแล้ว</small>'}</div>`}).join('')||'<p class="mut">ยังไม่มีรายการผ่อน</p>')+`<button class="pri" onclick="insM()">+ เพิ่มรายการผ่อน</button>`}
 function insM(){M(`<h3>เพิ่มรายการผ่อน</h3><label>ชื่อ</label><input id="f1"><label>เงินต้นทั้งหมด (บาท)</label><input id="f2" type="number" inputmode="decimal"><label>จำนวนงวด</label><input id="f3" type="number" inputmode="numeric"><button class="pri" onclick="addIns()">บันทึก</button>`)}
 function addIns(){const a=+$('#f2').value,n=Math.round(+$('#f3').value);if(!(a>0)||!(n>0)||n>120)return toast('ใส่เงินต้นและจำนวนงวดให้ถูกต้อง');S.ins.push({id:uid(),name:$('#f1').value.trim()||'ผ่อนชำระ',total:a,n,pd:0});save();cm();render()}
@@ -864,8 +891,22 @@ function trM(f,to,a){M(`<h3>โอนเงินระหว่างกระ�
 function doTr(a0,fi,ti2){const a=a0||+$('#f3').value,f=$(fi||'#f1').value,t=$(ti2||'#f2').value;if(!(a>0))return toast('ใส่จำนวนเงินมากกว่า 0');if(f===t)return toast('เลือกกระเป๋าคนละใบ');const p=uid(),d=today(),cf=wcur(f),ct=wcur(t),b2=cf===ct?a:Math.round(a*rt(cf)/rt(ct)*100)/100;S.tx.push({id:uid(),p,w:f,type:'out',amt:a,cat:'โอน',note:'ไป '+wn(t),date:d},{id:uid(),p,w:t,type:'in',amt:b2,cat:'โอน',note:'จาก '+wn(f),date:d});if(cf!==ct)toast('แปลงแล้ว ได้รับ '+fm(b2,ct));save();cm();render()}
 function delTx(id){const t=S.tx.find(x=>x.id===id);if(!t)return;S.tx=S.tx.filter(x=>t.p?x.p!==t.p:x.id!==id);save();render()}
 
+function viewAllWalletTx(id){
+  flt=id;
+  cm();
+  go('list');
+}
+
 function wM(id){const w=S.wallets.find(x=>x.id===id)||{name:'',color:'#3b82f6'};tb=w.bgimg||null;
-M(`<h3>${id?'แก้ไขกระเป๋า':'กระเป๋าใหม่'}</h3><label>ชื่อ</label><input id="f1" value="${esc(w.name)}"><label>${id?'ยอดคงเหลือ':'ยอดเริ่มต้น'} (แก้ไขได้)</label><input id="f11" type="number" inputmode="decimal" step="any" value="${id?Math.round(bal(id)*100)/100:''}"><label>สกุลเงิน</label><select id="f8">${Object.keys(CUR).map(c=>`<option value="${c}" ${(w.cur||'THB')===c?'selected':''}>${CUR[c]} ${c}</option>`).join('')}</select><div id="bk"><label>ธนาคาร</label><select id="f9" onchange="pickBank(this)"><option value="">เลือกธนาคาร</option>${Object.keys(BANKS).map(k=>`<option ${w.bank===k?'selected':''}>${k}</option>`).join('')}</select><label>เลขบัญชี หรือ 4 หลักท้าย (ไม่บังคับ)</label><input id="f10" value="${esc(w.acct||'')}"></div><div id="tg"><label>เป้าหมายออมเงิน (ไม่บังคับ)</label><input id="f3" type="number" inputmode="decimal" value="${w.target||''}"><label>แบ่งเป็นกี่ช่อง (ตารางออมเงิน เว้นว่างได้)</label><input id="f6" type="number" inputmode="numeric" value="${w.slots||''}"></div><label class="sw"><input type="checkbox" id="f12" ${w.ex?'':'checked'}><span>นับรวมในยอดรวมทั้งหมด</span></label><label>สี</label><input id="f4" type="color" value="${w.color}"><label>รูปพื้นหลังกระเป๋า</label><input type="file" accept="image/*" onchange="if(this.files[0])cropOpen(this.files[0],1.2,480,d=>{tb=d;$('#pb').src=d});this.value=''"><img id="pb" class="pv pvb" alt="" src="${w.bgimg||''}"><button class="sm" onclick="tb=null;$('#pb').removeAttribute('src')">เอารูปออก</button><label>ความมืดของรูปพื้นหลัง (ยิ่งน้อยยิ่งสว่าง)</label><input id="f7" type="range" min="0" max="70" step="5" value="${w.dim==null?25:w.dim}"><button class="pri" onclick="saveW('${id||''}')">บันทึก</button>${id?`<button class="del" onclick="delW('${id}')">ลบกระเป๋านี้</button>`:''}`)}
+const wTx=id?S.tx.filter(t=>t.w===id).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)):[];
+const txSection=id?`<div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--bd)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <b>รายการในกระเป๋านี้ (${wTx.length})</b>
+    ${wTx.length?`<button type="button" class="sm" onclick="viewAllWalletTx('${id}')">ดูทั้งหมด</button>`:''}
+  </div>
+  ${wTx.length?`<div style="background:var(--card2);border-radius:12px;padding:4px 10px">${wTx.slice(0,25).map(t=>txRowHtml(t,1)).join('')}</div>`:'<small>ยังไม่มีรายการในกระเป๋านี้</small>'}
+</div>`:'';
+M(`<h3>${id?'แก้ไขกระเป๋า':'กระเป๋าใหม่'}</h3><label>ชื่อ</label><input id="f1" value="${esc(w.name)}"><label>${id?'ยอดคงเหลือ':'ยอดเริ่มต้น'} (แก้ไขได้)</label><input id="f11" type="number" inputmode="decimal" step="any" value="${id?Math.round(bal(id)*100)/100:''}"><label>สกุลเงิน</label><select id="f8">${Object.keys(CUR).map(c=>`<option value="${c}" ${(w.cur||'THB')===c?'selected':''}>${CUR[c]} ${c}</option>`).join('')}</select><div id="bk"><label>ธนาคาร</label><select id="f9" onchange="pickBank(this)"><option value="">เลือกธนาคาร</option>${Object.keys(BANKS).map(k=>`<option ${w.bank===k?'selected':''}>${k}</option>`).join('')}</select><label>เลขบัญชี หรือ 4 หลักท้าย (ไม่บังคับ)</label><input id="f10" value="${esc(w.acct||'')}"></div><div id="tg"><label>เป้าหมายออมเงิน (ไม่บังคับ)</label><input id="f3" type="number" inputmode="decimal" value="${w.target||''}"><label>แบ่งเป็นกี่ช่อง (ตารางออมเงิน เว้นว่างได้)</label><input id="f6" type="number" inputmode="numeric" value="${w.slots||''}"></div><label class="sw"><input type="checkbox" id="f12" ${w.ex?'':'checked'}><span>นับรวมในยอดรวมทั้งหมด</span></label><label>สี</label><input id="f4" type="color" value="${w.color}"><label>รูปพื้นหลังกระเป๋า</label><input type="file" accept="image/*" onchange="if(this.files[0])cropOpen(this.files[0],1.2,480,d=>{tb=d;$('#pb').src=d});this.value=''"><img id="pb" class="pv pvb" alt="" src="${w.bgimg||''}"><button class="sm" onclick="tb=null;$('#pb').removeAttribute('src')">เอารูปออก</button><label>ความมืดของรูปพื้นหลัง (ยิ่งน้อยยิ่งสว่าง)</label><input id="f7" type="range" min="0" max="70" step="5" value="${w.dim==null?25:w.dim}"><button class="pri" onclick="saveW('${id||''}')">บันทึก</button>${txSection}${id?`<button class="del" onclick="delW('${id}')">ลบกระเป๋านี้</button>`:''}`)}
 
 function saveW(id){const n=$('#f1').value.trim();if(!n)return toast('ตั้งชื่อกระเป๋าก่อน');
 const o={name:n,target:+($('#f3').value||0),slots:Math.min(60,Math.max(0,+($('#f6').value||0))),color:$('#f4').value,bgimg:tb,dim:+$('#f7').value,cur:$('#f8').value,bank:$('#f9').value,acct:$('#f10').value.trim(),ex:!$('#f12').checked};
